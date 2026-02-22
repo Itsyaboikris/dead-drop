@@ -17,18 +17,18 @@ import (
 
 type captureStore struct {
 	lastID   string
-	lastSize int64
+	lastMeta storage.SaveMeta
 }
 
-func (c *captureStore) Save(ctx context.Context, id string, r io.Reader, size int64) error {
+func (c *captureStore) Save(ctx context.Context, id string, r io.Reader, meta storage.SaveMeta) error {
 	c.lastID = id
-	c.lastSize = size
+	c.lastMeta = meta
 	_, _ = io.Copy(io.Discard, r)
 	return nil
 }
 
-func (c *captureStore) Get(ctx context.Context, id string) (io.ReadCloser, int64, error) {
-	return nil, 0, storage.ErrNotFound
+func (c *captureStore) Get(ctx context.Context, id string) (io.ReadCloser, storage.GetMeta, error) {
+	return nil, storage.GetMeta{}, storage.ErrNotFound
 }
 
 func (c *captureStore) Delete(ctx context.Context, id string) error { return nil }
@@ -60,8 +60,8 @@ func TestUpload_postWithFile(t *testing.T) {
 	if store.lastID == "" {
 		t.Error("store.Save was not called with an id")
 	}
-	if store.lastSize != int64(len(content)) {
-		t.Errorf("store.Save size = %d, want %d", store.lastSize, len(content))
+	if store.lastMeta.Size != int64(len(content)) {
+		t.Errorf("store.Save size = %d, want %d", store.lastMeta.Size, len(content))
 	}
 	ct := rec.Header().Get("Content-Type")
 	if !strings.Contains(ct, "application/json") {

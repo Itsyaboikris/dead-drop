@@ -2,7 +2,7 @@ package expiry
 
 import (
 	"context"
-	"log"
+	"log/slog"
 	"time"
 
 	"github.com/itsyaboikris/DeadDrop/storage"
@@ -22,16 +22,16 @@ func Run(ctx context.Context, store storage.Store, interval, ttl time.Duration) 
 			before := time.Now().Add(-ttl)
 			ids, err := store.ListExpired(ctx, before)
 			if err != nil {
-				log.Printf("expiry: list failed: %v", err)
+				slog.Warn("expiry list failed", "err", err)
 				continue
 			}
 			for _, id := range ids {
 				if err := store.Delete(ctx, id); err != nil {
-					log.Printf("expiry: delete %q: %v", id, err)
+					slog.Warn("expiry delete failed", "id", id, "err", err)
 				}
 			}
 			if len(ids) > 0 {
-				log.Printf("expiry: removed %d expired drop(s)", len(ids))
+				slog.Info("expiry removed drops", "count", len(ids))
 			}
 		}
 	}

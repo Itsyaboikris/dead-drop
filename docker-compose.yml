@@ -8,10 +8,12 @@ services:
     environment:
       PORT: 8080
       STORAGE_PATH: /data
+      DB_PATH: /data/deaddrop.db
       MAX_UPLOAD_MB: 10
       EXPIRY_HOURS: 24
       EXPIRY_INTERVAL_MIN: 15
       CORS_ORIGIN: "*"
+      LOG_LEVEL: INFO
     volumes:
       - server-data:/data
 

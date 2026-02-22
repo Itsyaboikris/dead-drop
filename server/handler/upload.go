@@ -32,7 +32,10 @@ func Upload(store storage.Store, maxBytes int64) http.HandlerFunc {
 			http.Error(w, "failed to generate id", http.StatusInternalServerError)
 			return
 		}
-		if err := store.Save(r.Context(), dropID, file, header.Size); err != nil {
+		filename := SanitizeFilename(header.Filename)
+		contentType := header.Header.Get("Content-Type")
+		meta := storage.SaveMeta{Size: header.Size, Filename: filename, ContentType: contentType}
+		if err := store.Save(r.Context(), dropID, file, meta); err != nil {
 			http.Error(w, "failed to save", http.StatusInternalServerError)
 			return
 		}

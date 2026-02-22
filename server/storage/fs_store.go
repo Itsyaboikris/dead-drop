@@ -19,7 +19,7 @@ func NewFSStore(root string) (*FSStore, error) {
 	return &FSStore{root: root}, nil
 }
 
-func (s *FSStore) Save(ctx context.Context, id string, r io.Reader, size int64) error {
+func (s *FSStore) Save(ctx context.Context, id string, r io.Reader, meta SaveMeta) error {
 	path := filepath.Join(s.root, id)
 	f, err := os.Create(path)
 	if err != nil {
@@ -30,23 +30,23 @@ func (s *FSStore) Save(ctx context.Context, id string, r io.Reader, size int64) 
 	return err
 }
 
-func (s *FSStore) Get(ctx context.Context, id string) (io.ReadCloser, int64, error) {
+func (s *FSStore) Get(ctx context.Context, id string) (io.ReadCloser, GetMeta, error) {
 	path := filepath.Join(s.root, id)
 	info, err := os.Stat(path)
 	if err != nil {
 		if os.IsNotExist(err) {
-			return nil, 0, ErrNotFound
+			return nil, GetMeta{}, ErrNotFound
 		}
-		return nil, 0, err
+		return nil, GetMeta{}, err
 	}
 	if info.IsDir() {
-		return nil, 0, ErrNotFound
+		return nil, GetMeta{}, ErrNotFound
 	}
 	f, err := os.Open(path)
 	if err != nil {
-		return nil, 0, err
+		return nil, GetMeta{}, err
 	}
-	return f, info.Size(), nil
+	return f, GetMeta{Size: info.Size()}, nil
 }
 
 func (s *FSStore) Delete(ctx context.Context, id string) error {

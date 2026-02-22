@@ -20,7 +20,7 @@ func TestDownload_getExisting(t *testing.T) {
 	}
 	id := "abc123"
 	content := []byte("file content")
-	if err := store.Save(ctx, id, bytes.NewReader(content), int64(len(content))); err != nil {
+	if err := store.Save(ctx, id, bytes.NewReader(content), storage.SaveMeta{Size: int64(len(content))}); err != nil {
 		t.Fatal(err)
 	}
 

@@ -9,9 +9,23 @@ import (
 
 var ErrNotFound = errors.New("storage: not found")
 
+// SaveMeta is passed to Save. Filename and ContentType are optional (used for download headers).
+type SaveMeta struct {
+	Size        int64
+	Filename    string
+	ContentType string
+}
+
+// GetMeta is returned from Get for response headers.
+type GetMeta struct {
+	Size        int64
+	Filename    string
+	ContentType string
+}
+
 type Store interface {
-	Save(ctx context.Context, id string, r io.Reader, size int64) error
-	Get(ctx context.Context, id string) (io.ReadCloser, int64, error)
+	Save(ctx context.Context, id string, r io.Reader, meta SaveMeta) error
+	Get(ctx context.Context, id string) (io.ReadCloser, GetMeta, error)
 	Delete(ctx context.Context, id string) error
 	ListExpired(ctx context.Context, before time.Time) ([]string, error)
 }

@@ -23,7 +23,7 @@ func Download(store storage.Store) http.HandlerFunc {
 			return
 		}
 
-		rc, size, err := store.Get(r.Context(), id)
+		rc, meta, err := store.Get(r.Context(), id)
 		if err != nil {
 			if errors.Is(err, storage.ErrNotFound) {
 				http.NotFound(w, r)
@@ -34,8 +34,20 @@ func Download(store storage.Store) http.HandlerFunc {
 		}
 		defer rc.Close()
 
-		w.Header().Set("Content-Disposition", "attachment")
-		w.Header().Set("Content-Length", fmt.Sprint(size))
+		disposition := "attachment"
+		if meta.Filename != "" {
+			disposition = `attachment; filename="` + sanitizeFilenameForHeader(meta.Filename) + `"`
+		}
+		w.Header().Set("Content-Disposition", disposition)
+		w.Header().Set("Content-Length", fmt.Sprint(meta.Size))
+		if meta.ContentType != "" {
+			w.Header().Set("Content-Type", meta.ContentType)
+		}
 		io.Copy(w, rc)
 	}
+}
+
+// sanitizeFilenameForHeader escapes " and \ for use in Content-Disposition filename="..."
+func sanitizeFilenameForHeader(s string) string {
+	return strings.NewReplacer(`\`, `\\`, `"`, `\"`).Replace(s)
 }

@@ -20,18 +20,18 @@ func TestFSStore_SaveGet(t *testing.T) {
 
 	content := []byte("hello world")
 	id := "test-id"
-	err = store.Save(ctx, id, strings.NewReader(string(content)), int64(len(content)))
+	err = store.Save(ctx, id, strings.NewReader(string(content)), SaveMeta{Size: int64(len(content))})
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	rc, size, err := store.Get(ctx, id)
+	rc, meta, err := store.Get(ctx, id)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer rc.Close()
-	if size != int64(len(content)) {
-		t.Errorf("size = %d, want %d", size, len(content))
+	if meta.Size != int64(len(content)) {
+		t.Errorf("size = %d, want %d", meta.Size, len(content))
 	}
 	got, _ := io.ReadAll(rc)
 	if string(got) != string(content) {
@@ -55,7 +55,7 @@ func TestFSStore_Delete(t *testing.T) {
 	dir := t.TempDir()
 	store, _ := NewFSStore(dir)
 	id := "to-delete"
-	_ = store.Save(ctx, id, strings.NewReader("x"), 1)
+	_ = store.Save(ctx, id, strings.NewReader("x"), SaveMeta{Size: 1})
 
 	err := store.Delete(ctx, id)
 	if err != nil {
@@ -74,8 +74,8 @@ func TestFSStore_ListExpired(t *testing.T) {
 
 	oldID := "old"
 	newID := "new"
-	_ = store.Save(ctx, oldID, strings.NewReader("old"), 3)
-	_ = store.Save(ctx, newID, strings.NewReader("new"), 3)
+	_ = store.Save(ctx, oldID, strings.NewReader("old"), SaveMeta{Size: 3})
+	_ = store.Save(ctx, newID, strings.NewReader("new"), SaveMeta{Size: 3})
 
 	oldPath := filepath.Join(dir, oldID)
 	past := time.Now().Add(-25 * time.Hour)
