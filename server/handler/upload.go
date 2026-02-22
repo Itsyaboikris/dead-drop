@@ -9,16 +9,14 @@ import (
 	"github.com/itsyaboikris/DeadDrop/storage"
 )
 
-const maxUploadBytes = 10 << 20 // 10 MiB
-
-func Upload(store storage.Store) http.HandlerFunc {
+func Upload(store storage.Store, maxBytes int64) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
 
-		if err := r.ParseMultipartForm(maxUploadBytes); err != nil {
+		if err := r.ParseMultipartForm(maxBytes); err != nil {
 			http.Error(w, "file too large or invalid form", http.StatusBadRequest)
 			return
 		}
