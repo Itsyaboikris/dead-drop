@@ -83,7 +83,7 @@ func TestFSStore_ListExpired(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	ids, err := store.ListExpired(ctx, time.Now().Add(-24*time.Hour()))
+	ids, err := store.ListExpired(ctx, time.Now().Add(-24*time.Hour))
 	if err != nil {
 		t.Fatal(err)
 	}
