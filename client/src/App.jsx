@@ -3,6 +3,7 @@ import './App.css'
 
 function App() {
   const [file, setFile] = useState(null)
+  const [singleUse, setSingleUse] = useState(false)
   const [loading, setLoading] = useState(false)
   const [shareUrl, setShareUrl] = useState('')
   const [error, setError] = useState('')
@@ -18,6 +19,7 @@ function App() {
     try {
       const formData = new FormData()
       formData.append('file', file)
+      if (singleUse) formData.append('single_use', '1')
       const res = await fetch('/upload', {
         method: 'POST',
         body: formData,
@@ -56,6 +58,15 @@ function App() {
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             disabled={loading}
           />
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={singleUse}
+              onChange={(e) => setSingleUse(e.target.checked)}
+              disabled={loading}
+            />
+            <span>One-time download (link dies after first view)</span>
+          </label>
           <button type="submit" className="btn" disabled={!file || loading}>
             {loading ? 'Uploading…' : 'Drop it'}
           </button>

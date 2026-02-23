@@ -18,7 +18,8 @@ CREATE TABLE IF NOT EXISTS drops (
 	content_type TEXT,
 	size INTEGER NOT NULL,
 	expires_at TEXT NOT NULL,
-	created_at TEXT NOT NULL
+	created_at TEXT NOT NULL,
+	single_use INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_drops_expires_at ON drops(expires_at);
 `
@@ -45,6 +46,8 @@ func NewSQLiteFSStore(dbPath, root string, ttl time.Duration) (*SQLiteFSStore, e
 		db.Close()
 		return nil, err
 	}
+	// Migrate existing DBs: add single_use column if missing (ignore error if already exists)
+	_, _ = db.Exec(`ALTER TABLE drops ADD COLUMN single_use INTEGER NOT NULL DEFAULT 0`)
 	return &SQLiteFSStore{db: db, root: root, ttl: ttl}, nil
 }
 
@@ -62,9 +65,13 @@ func (s *SQLiteFSStore) Save(ctx context.Context, id string, r io.Reader, meta S
 	}
 	now := time.Now().UTC()
 	expiresAt := now.Add(s.ttl)
+	singleUse := 0
+	if meta.SingleUse {
+		singleUse = 1
+	}
 	_, err = s.db.ExecContext(ctx,
-		`INSERT INTO drops (id, filename, content_type, size, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
-		id, meta.Filename, meta.ContentType, meta.Size, expiresAt.Format(time.RFC3339), now.Format(time.RFC3339),
+		`INSERT INTO drops (id, filename, content_type, size, expires_at, created_at, single_use) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		id, meta.Filename, meta.ContentType, meta.Size, expiresAt.Format(time.RFC3339), now.Format(time.RFC3339), singleUse,
 	)
 	if err != nil {
 		os.Remove(path)
@@ -76,7 +83,8 @@ func (s *SQLiteFSStore) Save(ctx context.Context, id string, r io.Reader, meta S
 func (s *SQLiteFSStore) Get(ctx context.Context, id string) (io.ReadCloser, GetMeta, error) {
 	var filename, contentType string
 	var size int64
-	err := s.db.QueryRowContext(ctx, `SELECT filename, content_type, size FROM drops WHERE id = ?`, id).Scan(&filename, &contentType, &size)
+	var singleUse int
+	err := s.db.QueryRowContext(ctx, `SELECT filename, content_type, size, COALESCE(single_use, 0) FROM drops WHERE id = ?`, id).Scan(&filename, &contentType, &size, &singleUse)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, GetMeta{}, ErrNotFound
@@ -91,7 +99,7 @@ func (s *SQLiteFSStore) Get(ctx context.Context, id string) (io.ReadCloser, GetM
 		}
 		return nil, GetMeta{}, err
 	}
-	return f, GetMeta{Size: size, Filename: filename, ContentType: contentType}, nil
+	return f, GetMeta{Size: size, Filename: filename, ContentType: contentType, SingleUse: singleUse == 1}, nil
 }
 
 func (s *SQLiteFSStore) Delete(ctx context.Context, id string) error {

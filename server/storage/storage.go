@@ -14,6 +14,7 @@ type SaveMeta struct {
 	Size        int64
 	Filename    string
 	ContentType string
+	SingleUse   bool // if true, file is deleted after first successful download
 }
 
 // GetMeta is returned from Get for response headers.
@@ -21,6 +22,7 @@ type GetMeta struct {
 	Size        int64
 	Filename    string
 	ContentType string
+	SingleUse   bool
 }
 
 type Store interface {

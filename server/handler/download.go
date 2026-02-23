@@ -44,7 +44,16 @@ func Download(store storage.Store) http.HandlerFunc {
 			w.Header().Set("Content-Type", meta.ContentType)
 		}
 		io.Copy(w, rc)
+		if meta.SingleUse {
+			store.Delete(r.Context(), id)
+		}
 	}
+}
+
+func writeNotFound(w http.ResponseWriter) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(http.StatusNotFound)
+	w.Write([]byte(notFoundHTML))
 }
 
 // sanitizeFilenameForHeader escapes " and \ for use in Content-Disposition filename="..."
