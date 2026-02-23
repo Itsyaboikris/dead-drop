@@ -1,59 +1,159 @@
 .app {
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.container {
+  width: 100%;
+  max-width: 24rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 1.75rem;
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  margin: 0;
 }
 
 .tagline {
-  color: rgba(255, 255, 255, 0.6);
-  margin-top: -0.5rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  margin: 0.5rem 0 0 0;
+  font-weight: 400;
 }
 
-form {
+.form {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  align-items: center;
+  gap: 1rem;
 }
 
-form input[type="file"] {
-  font-size: 1rem;
+.form input[type="file"] {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  background: var(--bg-input);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.form input[type="file"]:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.form input[type="file"]::file-selector-button {
+  font-family: inherit;
+  padding: 0.35rem 0.65rem;
+  margin-right: 0.75rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.form input[type="file"]::file-selector-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.form input[type="file"]:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn {
+  padding: 0.65rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  color: var(--accent);
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.btn:hover:not(:disabled) {
+  background: rgba(184, 155, 92, 0.3);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .error {
-  color: #f66;
+  font-size: 0.8125rem;
+  color: var(--error);
+  margin: 0.5rem 0 0 0;
 }
 
 .share {
-  margin-top: 1rem;
-  text-align: left;
-  width: 100%;
-  max-width: 32rem;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
 }
 
-.share label {
-  display: block;
-  margin-bottom: 0.25rem;
-  font-size: 0.9rem;
+.share-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
 .share-row {
   display: flex;
   gap: 0.5rem;
+  align-items: center;
 }
 
 .share-row input {
   flex: 1;
-  padding: 0.5rem;
-  font-size: 0.9rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
 }
 
-@media (prefers-color-scheme: light) {
-  .tagline {
-    color: rgba(0, 0, 0, 0.6);
-  }
-  .error {
-    color: #c33;
-  }
+.share-row input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.copied {
+  font-size: 0.75rem;
+  color: var(--accent);
+  margin-top: 0.4rem;
+}
+
+.footer {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: center;
 }

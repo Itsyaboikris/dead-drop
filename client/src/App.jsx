@@ -6,6 +6,7 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [shareUrl, setShareUrl] = useState('')
   const [error, setError] = useState('')
+  const [copied, setCopied] = useState(false)
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -13,6 +14,7 @@ function App() {
     setLoading(true)
     setError('')
     setShareUrl('')
+    setCopied(false)
     try {
       const formData = new FormData()
       formData.append('file', file)
@@ -34,37 +36,45 @@ function App() {
     }
   }
 
-  function handleCopy() {
+  async function handleCopy() {
     if (!shareUrl) return
-    navigator.clipboard.writeText(shareUrl)
+    await navigator.clipboard.writeText(shareUrl)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
   }
 
   return (
     <div className="app">
-      <h1>DeadDrop</h1>
-      <p className="tagline">Share a file. Link expires in 24 hours.</p>
-      <form onSubmit={handleSubmit}>
-        <input
-          type="file"
-          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          disabled={loading}
-        />
-        <button type="submit" disabled={!file || loading}>
-          {loading ? 'Uploading…' : 'Upload'}
-        </button>
-      </form>
-      {error && <p className="error">{error}</p>}
-      {shareUrl && (
-        <div className="share">
-          <label>Share link:</label>
-          <div className="share-row">
-            <input type="text" readOnly value={shareUrl} />
-            <button type="button" onClick={handleCopy}>
-              Copy
-            </button>
-          </div>
+      <div className="container">
+        <div className="header">
+          <h1 className="title">DeadDrop</h1>
+          <p className="tagline">Leave a file. Get a link. It’s gone in 24 hours.</p>
         </div>
-      )}
+        <form className="form" onSubmit={handleSubmit}>
+          <input
+            type="file"
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            disabled={loading}
+          />
+          <button type="submit" className="btn" disabled={!file || loading}>
+            {loading ? 'Uploading…' : 'Drop it'}
+          </button>
+        </form>
+        {error && <p className="error">{error}</p>}
+        {shareUrl && (
+          <div className="share">
+            <p className="share-label">Your link</p>
+            <div className="share-row">
+              <input type="text" readOnly value={shareUrl} />
+              <button type="button" className="btn" onClick={handleCopy}>
+                Copy
+              </button>
+            </div>
+            {copied && <p className="copied">Copied.</p>}
+          </div>
+        )}
+        <p className="footer">No account. No trace.</p>
+      </div>
     </div>
   )
 }
