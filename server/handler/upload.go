@@ -35,7 +35,8 @@ func Upload(store storage.Store, maxBytes int64) http.HandlerFunc {
 		filename := SanitizeFilename(header.Filename)
 		contentType := header.Header.Get("Content-Type")
 		singleUse := r.FormValue("single_use") == "1" || r.FormValue("single_use") == "true"
-		meta := storage.SaveMeta{Size: header.Size, Filename: filename, ContentType: contentType, SingleUse: singleUse}
+		password := r.FormValue("password")
+		meta := storage.SaveMeta{Size: header.Size, Filename: filename, ContentType: contentType, SingleUse: singleUse, Password: password}
 		if err := store.Save(r.Context(), dropID, file, meta); err != nil {
 			http.Error(w, "failed to save", http.StatusInternalServerError)
 			return

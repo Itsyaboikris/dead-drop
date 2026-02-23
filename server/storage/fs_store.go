@@ -49,6 +49,25 @@ func (s *FSStore) Get(ctx context.Context, id string) (io.ReadCloser, GetMeta, e
 	return f, GetMeta{Size: info.Size()}, nil
 }
 
+func (s *FSStore) GetMetaOnly(ctx context.Context, id string) (GetMeta, error) {
+	path := filepath.Join(s.root, id)
+	info, err := os.Stat(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return GetMeta{}, ErrNotFound
+		}
+		return GetMeta{}, err
+	}
+	if info.IsDir() {
+		return GetMeta{}, ErrNotFound
+	}
+	return GetMeta{Size: info.Size()}, nil
+}
+
+func (s *FSStore) VerifyPassword(ctx context.Context, id, password string) error {
+	return ErrNotFound
+}
+
 func (s *FSStore) Delete(ctx context.Context, id string) error {
 	path := filepath.Join(s.root, id)
 	err := os.Remove(path)

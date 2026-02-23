@@ -31,6 +31,14 @@ func (c *captureStore) Get(ctx context.Context, id string) (io.ReadCloser, stora
 	return nil, storage.GetMeta{}, storage.ErrNotFound
 }
 
+func (c *captureStore) GetMetaOnly(ctx context.Context, id string) (storage.GetMeta, error) {
+	return storage.GetMeta{}, storage.ErrNotFound
+}
+
+func (c *captureStore) VerifyPassword(ctx context.Context, id, password string) error {
+	return storage.ErrNotFound
+}
+
 func (c *captureStore) Delete(ctx context.Context, id string) error { return nil }
 
 func (c *captureStore) ListExpired(ctx context.Context, before time.Time) ([]string, error) {

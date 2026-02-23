@@ -4,6 +4,7 @@ go 1.23.0
 
 require (
 	github.com/spf13/viper v1.21.0
+	golang.org/x/crypto v0.28.0
 	modernc.org/sqlite v1.29.1
 )
 

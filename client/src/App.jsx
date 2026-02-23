@@ -1,9 +1,12 @@
 import { useState } from 'react'
+import { Routes, Route } from 'react-router-dom'
 import './App.css'
+import DownloadPage from './DownloadPage.jsx'
 
-function App() {
+function UploadPage() {
   const [file, setFile] = useState(null)
   const [singleUse, setSingleUse] = useState(false)
+  const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [shareUrl, setShareUrl] = useState('')
   const [error, setError] = useState('')
@@ -20,6 +23,7 @@ function App() {
       const formData = new FormData()
       formData.append('file', file)
       if (singleUse) formData.append('single_use', '1')
+      if (password.trim()) formData.append('password', password.trim())
       const res = await fetch('/upload', {
         method: 'POST',
         body: formData,
@@ -67,6 +71,18 @@ function App() {
             />
             <span>One-time download (link dies after first view)</span>
           </label>
+          <div className="form-field">
+            <label htmlFor="password" className="share-label">Password (optional)</label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Leave empty for no password"
+              disabled={loading}
+              className="text-input"
+            />
+          </div>
           <button type="submit" className="btn" disabled={!file || loading}>
             {loading ? 'Uploading…' : 'Drop it'}
           </button>
@@ -87,6 +103,15 @@ function App() {
         <p className="footer">No account. No trace.</p>
       </div>
     </div>
+  )
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<UploadPage />} />
+      <Route path="/d/:id" element={<DownloadPage />} />
+    </Routes>
   )
 }
 
